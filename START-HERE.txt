@@ -1,0 +1,13 @@
+SLIPFRAME   /   HAND-CRANKED PAPER CINEMA
+
+First build on Windows
+1. Extract this entire ZIP. Open Build-guide.pdf for the mechanism and parts list.
+2. Open print/00-optical-test.3mf in Bambu Studio. Choose your printer and matching plate, 0.4 mm nozzle and opaque PLA. These are standard geometry 3MFs. Select the guide’s settings and slice locally. If prompted to choose between importing objects and loading settings, import the geometry and keep objects separate.
+3. Print cards/print-cards-Letter.pdf or print-cards-A4.pdf on household paper at 100%. Measure the scale bar. Use the test grille and registration card before committing to the three full print plates.
+4. Open print/01-charcoal.3mf, 02-ivory.3mf and 03-terracotta.3mf individually, reviewing each plate preview. The materials and colors are suggestions. Keep the grille opaque and dark. Use cad/stl for separate parts.
+5. Follow the guide to assemble. Open cards/card-studio.html locally to make another film or send a four-letter message. Images stay on your computer.
+
+For Onshape, import cad/Slipframe-assembly.step. The source of the dimensions is cad/build.py (Python with CadQuery 2.7). The STEP contains the assembly geometry. Apply mates in Onshape if you want to animate it there.
+visuals contains a CAD render and an exploded assembly. validation includes the geometry and optical check report, reproducible script and STL sections. research contains the three original proposals, precedents, scores and three offline demos. launch contains the unpublished listing, photography and rollout plan.
+
+Digital prototype. All six component bodies and the paper exposures have been checked digitally. The 3MF layouts were reopened with lib3mf and checked for plate fit. A sliced Bambu Studio project, physical test results and real product photos depend on the first Windows slice and print.

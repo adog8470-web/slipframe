@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slipframe · Card studio</title>
+<style>
+:root{color-scheme:light;--ink:#242e29;--paper:#f8f5eb;--quiet:#53625a;--border:#b8beac;--teal:#116b5c;--orange:#a04626}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 Inter,Arial,sans-serif}main{max-width:1100px;margin:0 auto;padding:clamp(18px,4vw,46px)}header{display:flex;justify-content:space-between;align-items:end;gap:22px;padding-bottom:20px;border-bottom:2px solid var(--ink)}h1,h2,p{margin:0}h1{font:normal clamp(45px,7vw,78px)/.98 Georgia,serif;letter-spacing:-.065em}header p{max-width:355px;color:var(--quiet)}h2{font:600 18px/1.3 Inter,Arial,sans-serif}.work{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.7fr);gap:clamp(20px,4vw,52px);margin:24px 0}.settings,.actions,.export{display:grid;gap:14px;align-content:start}.field{display:grid;gap:5px}.field>span,.legend{font-size:14px;font-weight:650}select,input[type=text]{width:100%;background:white;font:inherit;color:var(--ink);padding:7px 9px;border:1px solid #8b9b8d;border-radius:4px}.mini,p.help{font-size:13px;color:var(--quiet)}.mini{margin-top:6px}.file{display:grid;gap:3px;font-size:13px}.file input{font:inherit;width:100%}input[type=range]{width:100%;accent-color:var(--teal)}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}button{border:1px solid #819083;background:transparent;color:var(--ink);border-radius:4px;padding:7px 11px;font:600 14px/1.4 Inter,Arial,sans-serif;cursor:pointer}button:disabled{opacity:.45;cursor:default}button.primary,button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}:is(button,input,select,summary):focus-visible{outline:3px solid var(--orange);outline-offset:3px}.preview{width:100%;aspect-ratio:2;display:grid;place-items:center;background:white;border:1px solid #a8afa2}.preview svg{width:100%;height:100%;display:block}.viewhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.viewhead select{width:auto;font-size:13px;padding:4px 6px}.playback{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0 16px}.frame-btn{min-width:34px}.status{color:var(--teal);font-size:14px;min-height:1.45em;font-weight:600}.export{border-top:1px solid var(--border);padding-top:14px}.export label{font-size:14px}.export select{width:auto;font-size:14px}.fine{padding:13px 0;border-top:1px solid var(--border);font-size:14px;color:var(--quiet)}.fine summary{width:fit-content;cursor:pointer;font-weight:650;color:var(--ink)}.fine p{margin:8px 0 0;max-width:85ch}.settings section{display:grid;gap:8px}.settings [hidden]{display:none}#printArea{display:none}
+@media(max-width:700px){.work{grid-template-columns:1fr}header{flex-direction:column;align-items:flex-start;gap:9px}.settings{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.settings section:not([hidden]),.settings .phasebox{grid-column:1/-1}.settings .phasebox{max-width:420px}}@media(max-width:430px){.settings{grid-template-columns:1fr}.viewhead{align-items:flex-start;flex-direction:column}}
+@media print{body{background:white}main{display:none!important}#printArea{display:block!important}#printArea svg{display:block;break-after:page;page-break-after:always}#printArea svg:last-child{break-after:auto;page-break-after:auto}}
+</style><style id="pagespec">@page{size:A4;margin:0}</style></head><body>
+<main><header><h1>Slipframe</h1><p>Make a paper animation card for the hand-cranked viewer. Use an illustrated loop, hide a four-letter word, or supply four pictures from your device.</p></header>
+<div class="work"><div class="settings"><label class="field"><span>Card</span><select id="kind">
+<option value="hare">Running hare</option><option value="jelly">Moon jelly</option><option value="swallow">Wingbeat</option><option value="word">Secret word</option><option value="custom">My four pictures</option>
+</select></label>
+<section id="wordBox" hidden><label class="field"><span>Four-letter message</span><input type="text" id="word" value="AHOY" maxlength="4" pattern="[A-Za-z]{4}" autocomplete="off" spellcheck="false"></label><p class="help">Use four letters A–Z. A letter appears at each of the four exposure positions.</p></section>
+<section id="imageBox" hidden><span class="legend">Four source pictures</span><div id="files"></div><label class="field"><span>Ink threshold · <output id="thresholdOut">145</output></span><input type="range" min="35" max="220" value="145" id="threshold"></label><p class="help">Use PNG, JPEG, or WebP. Choose a dark subject on a light background. Pictures are centered at their original proportions and converted to black and white on this device.</p></section>
+<label class="field phasebox"><span>Stripe offset · <output id="phaseOut">0.00 mm</output></span><input type="range" id="phase" min="-0.6" max="0.6" step="0.05" value="0"><span class="help" style="font-size:13px;font-weight:400;color:var(--quiet)">Start at zero. Positive values move the printed stripes to the right to match a shutter that stops farther right.</span></label></div>
+<div><div class="viewhead"><h2>Card preview</h2><label><span class="mini">View </span><select id="view"><option value="source">Original frame</option><option value="gate">Through the shutter</option><option value="ink">Interlaced print</option></select></label></div><div class="preview" id="preview" aria-label="Card preview"></div>
+<div class="playback"><div class="row" id="frameControls"></div><button type="button" id="play" aria-pressed="false">Play frames</button></div>
+<div class="export"><div class="row"><label for="paper">Paper</label><select id="paper"><option>A4</option><option>Letter</option></select><button id="print" class="primary">Print sheet</button><button id="sheet">Save sheet SVG</button><button id="card">Save card SVG</button></div>
+<p class="help">Use the sheet for printing at Actual size or 100%. Turn off “Fit” and browser headers. Check the 50 mm rule before trimming. The card SVG measures 144 × 72 mm edge to edge.</p>
+<p role="status" class="status" id="status"></p></div></div></div>
+<details class="fine"><summary>How to register a new print</summary><p>Use the registration and optical pitch cards in the supplied PDF. At the first stop, the top band of the registration card should darken. As the shutter goes right, the dark band steps down one row at a time. If the active band changes across its width, check the print scale and shutter alignment. An offset can move the exposure boundary. It cannot correct a scale error.</p></details>
+<details class="fine"><summary>How the artwork fits the shutter</summary><p>Each frame owns a 1.20 mm strip in every 4.80 mm period, measured from the left cut edge. At zero offset the first strip spans x = 0.00–1.20 mm and its slit center is x = 0.60 mm. The preview uses 0.80 mm clear slits. Through the shutter, the dark grid covers most of the paper.</p></details>
+</main><div id="printArea" aria-hidden="true"></div>
+<script>
+'use strict';
+const W=144,H=72,P=4.8,S=1.2,SLIT=.8,svgNS='http://www.w3.org/2000/svg';
+const by=id=>document.getElementById(id);
+const num=n=>Number(n.toFixed(4));
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+const path=(d,more='')=>'<path d="'+d+'" '+more+'/>';
+const rect=(x,y,w,h,more='')=>'<rect x="'+num(x)+'" y="'+num(y)+'" width="'+num(w)+'" height="'+num(h)+'" '+more+'/>';
+const text=(x,y,content,size=3.3,more='')=>'<text x="'+x+'" y="'+y+'" font-family="Arial, Helvetica, sans-serif" font-size="'+size+'" '+more+'>'+esc(content)+'</text>';
+const titleOf=(type,word='AHOY')=>({hare:'Running hare',jelly:'Moon jelly',swallow:'Wingbeat',word:'Secret word · '+word,custom:'My four pictures',reg:'Four-stop registration',pitch:'Optical pitch comparison'})[type];
+function hare(i){
+  const fore=[
+    'M81 35 Q92 36 96 41 L121 41 Q126 41 125 44 Q122 46 118 45 L94 46 Q88 45 77 40Z',
+    'M81 35 Q90 38 95 47 L104 55 Q107 58 103 59 L97 57 L86 49 L75 41Z',
+    'M81 35 Q89 39 90 45 L83 57 L78 58 Q75 57 78 54 L82 45 L74 40Z',
+    'M81 34 Q92 34 101 39 L112 36 Q117 35 118 38 L115 40 L100 45 Q95 46 81 40Z'
+  ];
+  const hind=[
+    'M56 35 Q58 47 48 49 L32 48 L18 51 Q13 51 14 48 L30 42 L43 42 L47 35Z',
+    'M57 35 Q62 43 57 49 L44 55 L43 59 Q41 62 38 60 L39 52 L46 44 L45 37Z',
+    'M55 35 Q68 39 64 48 L74 53 Q79 56 77 59 L73 60 L56 52 L48 48 Q43 44 46 39Z',
+    'M55 35 Q65 42 60 48 L49 52 L33 61 Q27 63 26 60 L43 47 L49 43 L45 39Z'
+  ];
+  const ears=[
+    'M91 23 Q74 11 65 13 Q63 17 83 28Z M89 23 Q77 6 71 8 Q69 13 84 27Z',
+    'M89 22 Q76 8 69 8 Q67 13 83 26Z M93 21 Q87 7 80 7 Q77 11 86 26Z',
+    'M89 23 Q83 7 79 7 Q75 9 83 26Z M94 22 Q98 7 94 7 Q89 7 86 25Z',
+    'M91 23 Q80 9 72 8 Q69 11 83 26Z M94 22 Q91 8 86 7 Q81 10 87 26Z'
+  ];
+  const body='M42 33 Q48 24 65 27 Q77 30 83 26 Q85 21 91 20 Q97 19 100 24 L107 27 Q110 30 105 32 L98 33 Q94 39 84 41 Q72 44 61 42 Q55 48 46 44 Q39 41 42 33Z';
+  return '<g transform="translate(0 '+[0,2,1,-1][i]+')">'+path(fore[i])+path(hind[i])+path('M45 33 Q37 29 31 33 Q32 40 43 40Z')+path(ears[i])+path(body)+'<circle cx="97.0" cy="24.9" r="1.65" fill="white"/></g>';
+}
+function jelly(i){
+  const profiles=[
+    [20,34,42,36,54,4,-2], [29,39,37,33,57,7,3], [33,41,31,34,59,9,4], [24,36,37,37,54,6,-3]
+  ];
+  const [rx,foot,top,anchor,end,sway,dir]=profiles[i],cy=foot,tip=cy-top/1.8;
+  let tentacles='';
+  for(let j=0;j<5;j++){
+    const x=72+(j-2)*rx*.30,sign=j%2?1:-1;
+    const ex=x+sign*sway+dir,ey=end+(j%2?0:5);
+    const d='M'+x+' '+(anchor-2)+' C'+(x+sign*6)+' '+(anchor+7)+' '+(x-sign*sway*1.3)+' '+(ey-10)+' '+ex+' '+ey;
+    tentacles+=path(d,'fill="none" stroke="black" stroke-width="'+(j%2?3.4:4.4)+'" stroke-linecap="round"');
+  }
+  const cap='M'+(72-rx)+' '+cy+' C'+(72-rx)+' '+tip+' '+(72+rx)+' '+tip+' '+(72+rx)+' '+cy+' Q'+(72+rx*.70)+' '+(cy-2)+' '+(72+rx*.48)+' '+(cy+2)+' Q'+(72+rx*.20)+' '+(cy-1)+' 72 '+(cy+3)+' Q'+(72-rx*.25)+' '+(cy-1)+' '+(72-rx*.5)+' '+(cy+2)+' Q'+(72-rx*.72)+' '+(cy-1)+' '+(72-rx)+' '+cy+'Z';
+  return tentacles+path(cap);
+}
+function swallow(i){
+  const wing=[
+   'M63 34 Q50 29 39 18 Q29 10 18 7 Q35 6 48 12 Q62 18 74 30Z',
+   'M62 33 Q49 32 36 31 L16 26 Q34 20 50 23 Q63 25 74 30Z',
+   'M63 31 Q51 42 40 51 L27 63 Q45 58 56 48 Q67 43 74 34Z',
+   'M62 32 Q51 37 39 41 L17 48 Q28 37 41 33 Q57 27 74 31Z'
+  ];
+  const far=['M69 32 Q66 21 59 8 Q77 13 82 32Z','M69 32 Q59 24 43 16 Q66 15 81 30Z','M70 31 Q78 44 69 61 Q87 50 82 32Z','M70 32 Q64 37 49 47 Q71 46 83 34Z'];
+  return '<g transform="translate(0 '+[.8,0,-.8,0][i]+')">'+path(far[i])+path(wing[i])+path('M50 32 Q62 30 76 30 Q88 29 97 24 Q105 20 110 25 L126 25 L112 30 Q108 35 93 38 Q73 42 56 37 L32 43 L14 53 L25 38 L12 31 L32 35Z')+'<circle cx="106" cy="25.2" r="1.45" fill="white"/></g>';
+}
+const glyphs={
+A:'0E 11 11 1F 11 11 11',B:'1E 11 11 1E 11 11 1E',C:'0F 10 10 10 10 10 0F',D:'1E 11 11 11 11 11 1E',E:'1F 10 10 1E 10 10 1F',F:'1F 10 10 1E 10 10 10',G:'0F 10 10 17 11 11 0F',H:'11 11 11 1F 11 11 11',I:'1F 04 04 04 04 04 1F',J:'07 02 02 02 02 12 0C',K:'11 12 14 18 14 12 11',L:'10 10 10 10 10 10 1F',M:'11 1B 15 15 11 11 11',N:'11 19 19 15 13 13 11',O:'0E 11 11 11 11 11 0E',P:'1E 11 11 1E 10 10 10',Q:'0E 11 11 11 15 12 0D',R:'1E 11 11 1E 14 12 11',S:'0F 10 10 0E 01 01 1E',T:'1F 04 04 04 04 04 04',U:'11 11 11 11 11 11 0E',V:'11 11 11 11 11 0A 04',W:'11 11 11 15 15 1B 11',X:'11 11 0A 04 0A 11 11',Y:'11 11 0A 04 04 04 04',Z:'1F 01 02 04 08 10 1F'};
+function glyph(ch){
+  if(!glyphs[ch])return '';
+  return glyphs[ch].split(' ').flatMap((bits,row)=>Array.from({length:5},(_,col)=>
+    parseInt(bits,16)&(16>>col)?rect(33.6+col*14.4,11.5+row*7,14.4,7):'')).join('');
+}
+const images=Array(4).fill(null),rasters=Array(4).fill(null),names=Array(4).fill(''),versions=[0,0,0,0];
+function source(type,index,word){
+  if(type==='hare')return hare(index);
+  if(type==='jelly')return jelly(index);
+  if(type==='swallow')return swallow(index);
+  if(type==='word')return glyph(word[index]);
+  if(type==='reg')return rect(9.6,7.5+index*15,124.8,12);
+  if(type==='custom'&&rasters[index])return '<image x="9.6" y="6" width="124.8" height="60" href="'+rasters[index]+'"/>';
+  return '';
+}
+function clips(prefix,offset){
+  let s='';
+  for(let f=0;f<4;f++){
+    let d='';
+    for(let i=-1;i<=30;i++)d+='M'+num(i*P+f*S+offset)+' 0h1.2v72h-1.2z';
+    s+='<clipPath id="'+prefix+'s'+f+'" clipPathUnits="userSpaceOnUse">'+path(d)+'</clipPath>';
+  }
+  return s;
+}
+function pitchCard(){
+  let s='';
+  [4.72,4.76,4.80,4.84,4.88].forEach((pitch,i)=>{
+    const y=6+i*12.8;
+    s+=text(4,y+6.4,pitch.toFixed(2),3.5,'font-weight="bold"');
+    for(let n=4;n<30;n++){
+      const x=.6+pitch*n-.55;
+      if(x<=138)s+=rect(x,y,1.1,9);
+    }
+  });
+  return s;
+}
+function gateOverlay(frame){
+  let bars='';
+  for(let i=-1;i<=30;i++){
+    const start=.6+frame*S+P*i+SLIT/2;
+    bars+=rect(start,0,P-SLIT,H);
+  }
+  return '<g fill="#262c29">'+bars+'</g>';
+}
+function art(type,word,offset,prefix,mode='ink',index=0){
+  let content='<rect width="144" height="72" fill="white"/>';
+  if(type==='pitch')return content+pitchCard();
+  if(mode==='source')return content+source(type,index,word);
+  content+='<defs>'+clips(prefix,offset)+'</defs>';
+  for(let f=0;f<4;f++)content+='<g clip-path="url(#'+prefix+'s'+f+')">'+source(type,f,word)+'</g>';
+  if(mode==='gate')content+=gateOverlay(index);
+  return content;
+}
+function cardSVG(type,word,offset,prefix='card',mode='ink',index=0){
+  return '<svg xmlns="'+svgNS+'" width="144mm" height="72mm" viewBox="0 0 144 72" overflow="hidden" role="img"><title>'+esc(titleOf(type,word))+'</title>'+art(type,word,offset,prefix,mode,index)+'</svg>';
+}
+function marks(x,y){
+  let d='';
+  for(const xx of [x,x+W])for(const yy of [y,y+H]){
+    const sx=xx===x?-1:1,sy=yy===y?-1:1;
+    d+='M'+num(xx+sx*1)+' '+yy+'h'+(sx*3.5)+'M'+xx+' '+num(yy+sy*1)+'v'+(sy*3.5);
+  }
+  return path(d,'fill="none" stroke="#222" stroke-width=".18"');
+}
+const paperSize=paper=>paper==='Letter'?[215.9,279.4]:[210,297];
+function sheetSVG(items,paper,prefix){
+  const [pw,ph]=paperSize(paper),x=num((pw-W)/2);
+  let s=rect(0,0,pw,ph,'fill="white"')+text(x,16,'SLIPFRAME',7,'font-weight="bold"')+text(x,22,'Optical animation cards  /  '+(paper==='Letter'?'US Letter':paper)+'  /  Actual size (100%)',3.3);
+  items.forEach((item,k)=>{
+    const y=48+k*99, word=item.word||'AHOY',id=prefix+'i'+k;
+    s+=text(x,y-10,titleOf(item.type,word),4.4,'font-weight="bold"');
+    s+=text(x,y-5,item.hint||'Trim at the crop marks. Left cut edge sets phase zero.',2.9);
+    s+='<svg x="'+x+'" y="'+y+'" width="144" height="72" viewBox="0 0 144 72" overflow="hidden">'+art(item.type,word,item.offset||0,id)+'</svg>'+marks(x,y);
+  });
+  const yy=ph-29;
+  s+=text(x,yy-8,'50 mm print check',3.5,'font-weight="bold"')+path('M'+x+' '+yy+'h50 M'+x+' '+(yy-2)+'v4 M'+(x+50)+' '+(yy-2)+'v4','fill="none" stroke="black" stroke-width=".24"');
+  s+=text(x,yy+6,'Measure between the centerlines of the end ticks.',2.8)+text(x,ph-11,'Finished card 144 × 72 mm     •     4 frames     •     4.80 mm nominal pitch',3.15);
+  return '<svg xmlns="'+svgNS+'" width="'+pw+'mm" height="'+ph+'mm" viewBox="0 0 '+pw+' '+ph+'"><title>Slipframe printable sheet</title>'+s+'</svg>';
+}
+const printSet=[
+  [{type:'hare'},{type:'jelly'}],
+  [{type:'swallow'},{type:'word',word:'AHOY',hint:'Trim and send. The four stops reveal one letter at a time.'}],
+  [{type:'reg',hint:'At the left stop the top band darkens. It steps down as the shutter moves right.'},
+   {type:'pitch',hint:'Compare at the left stop. The darkest, most uniform row is the closest pitch (mm).'}]
+];
+let frame=0,loop=null;
+const currentKind=()=>by('kind').value;
+const currentWord=()=>by('word').value.toUpperCase();
+const currentOffset=()=>Number(by('phase').value);
+function item(){return {type:currentKind(),word:currentWord(),offset:currentOffset(),hint:'Trim at crop marks. Artwork stripe offset '+currentOffset().toFixed(2)+' mm.'};}
+function complete(){
+  return (currentKind()!=='word'||/^[A-Z]{4}$/.test(currentWord()))&&(currentKind()!=='custom'||rasters.every(Boolean));
+}
+function show(){
+  const kind=currentKind(),word=currentWord();
+  by('wordBox').hidden=kind!=='word';by('imageBox').hidden=kind!=='custom';
+  const mode=by('view').value;
+  by('preview').innerHTML=cardSVG(kind,word,currentOffset(),'preview',mode,frame);
+  for(const [i,b] of Array.from(by('frameControls').children).entries())b.setAttribute('aria-pressed',String(i===frame));
+  by('phaseOut').textContent=currentOffset().toFixed(2)+' mm';
+  for(const key of ['card','sheet','print'])by(key).disabled=!complete();
+  by('status').textContent=complete()?'':kind==='custom'?'Select all four pictures to export.':'Enter four letters A–Z to export.';
+  by('play').disabled=mode==='ink';
+}
+function halt(){
+  clearInterval(loop);loop=null;by('play').textContent='Play frames';by('play').setAttribute('aria-pressed','false');
+}
+for(let i=0;i<4;i++){
+  const b=document.createElement('button');b.type='button';b.className='frame-btn';b.textContent=''+(i+1);b.setAttribute('aria-label','Exposure '+(i+1));
+  b.onclick=()=>{halt();frame=i;if(by('view').value==='ink')by('view').value='source';show();};by('frameControls').append(b);
+}
+by('play').onclick=()=>{
+  if(loop!==null){halt();return;}
+  let direction=frame===3?-1:1;
+  loop=setInterval(()=>{frame+=direction;if(frame===3)direction=-1;if(frame===0)direction=1;show();},330);by('play').textContent='Pause';by('play').setAttribute('aria-pressed','true');
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)halt();});
+by('view').onchange=()=>{halt();show();};by('kind').onchange=()=>{halt();frame=0;show();};
+by('word').oninput=()=>{by('word').value=currentWord().replace(/[^A-Z]/g,'');show();};by('phase').oninput=show;
+function convert(index){
+  const img=images[index];if(!img){rasters[index]=null;return;}
+  const c=document.createElement('canvas');c.width=1248;c.height=600;
+  const cx=c.getContext('2d',{willReadFrequently:true});cx.fillStyle='white';cx.fillRect(0,0,c.width,c.height);
+  const scale=Math.min(c.width/img.width,c.height/img.height),w=img.width*scale,h=img.height*scale;cx.drawImage(img,(c.width-w)/2,(c.height-h)/2,w,h);
+  const data=cx.getImageData(0,0,c.width,c.height),a=data.data,cut=Number(by('threshold').value);
+  for(let k=0;k<a.length;k+=4){const tone=.2126*a[k]+.7152*a[k+1]+.0722*a[k+2]<cut?0:255;a[k]=a[k+1]=a[k+2]=tone;}
+  cx.putImageData(data,0,0);rasters[index]=c.toDataURL('image/png');
+}
+for(let i=0;i<4;i++){
+  const label=document.createElement('label');label.className='file';label.textContent='Exposure '+(i+1);
+  const input=document.createElement('input');input.type='file';input.accept='image/png,image/jpeg,image/webp';label.append(input);by('files').append(label);
+  input.onchange=async()=>{
+    const ticket=++versions[i],file=input.files[0];images[i]=null;rasters[i]=null;show();if(!file)return;
+    const url=URL.createObjectURL(file);
+    try{const img=new Image();img.src=url;await img.decode();if(ticket!==versions[i])return;images[i]=img;convert(i);show();}
+    catch{if(ticket===versions[i])by('status').textContent='Could not open exposure '+(i+1)+'. Select a PNG, JPEG, or WebP picture.';}
+    finally{URL.revokeObjectURL(url);}
+  };
+}
+by('threshold').oninput=()=>{by('thresholdOut').textContent=by('threshold').value;images.forEach((_,i)=>convert(i));show();};
+function download(filename,contents){
+  const url=URL.createObjectURL(new Blob([contents],{type:'image/svg+xml;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+function filename(){return 'slipframe-'+(currentKind()==='word'?currentWord().toLowerCase():currentKind());}
+by('card').onclick=()=>download(filename()+'-144x72mm.svg',cardSVG(currentKind(),currentWord(),currentOffset()));
+by('sheet').onclick=()=>download(filename()+'-'+by('paper').value+'.svg',sheetSVG([item()],by('paper').value,'download'));
+function printPages(paper,groups){
+  by('pagespec').textContent='@page{size:'+(paper==='Letter'?'letter':'A4')+';margin:0}';
+  by('printArea').innerHTML=groups.map((g,i)=>sheetSVG(g,paper,'page'+i)).join('');
+}
+window.addEventListener('beforeprint',()=>{if(!by('printArea').innerHTML&&complete())printPages(by('paper').value,[[item()]]);});
+window.addEventListener('afterprint',()=>{by('printArea').innerHTML='';});
+by('print').onclick=()=>{if(complete()){printPages(by('paper').value,[[item()]]);window.print();}};
+show();
+</script></body></html>

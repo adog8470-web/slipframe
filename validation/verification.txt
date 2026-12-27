@@ -1,0 +1,46 @@
+SLIPFRAME  |  Independent computational checks
+
+Print meshes
+------------
+bezel.stl: 8,642 triangles; 1 closed outward component; 172.00 x 82.00 x 3.76 mm; 14460.69 mm^3; 6496.04 mm^2 nominal bed contact.
+collar.stl: 1,008 triangles; 1 closed outward component; 11.30 x 11.30 x 0.78 mm; 36.82 mm^3; 47.20 mm^2 nominal bed contact.
+grip.stl: 1,004 triangles; 1 closed outward component; 6.10 x 6.10 x 8.20 mm; 194.32 mm^3; 29.21 mm^2 nominal bed contact.
+mask.stl: 2,176 triangles; 1 closed outward component; 154.00 x 75.60 x 1.40 mm; 7303.05 mm^3; 8978.27 mm^2 nominal bed contact.
+optical-coupon.stl: 192 triangles; 1 closed outward component; 48.00 x 23.00 x 0.80 mm; 773.76 mm^3; 967.20 mm^2 nominal bed contact.
+tray.stl: 3,084 triangles; 1 closed outward component; 172.00 x 82.00 x 6.60 mm; 37840.49 mm^3; 13791.21 mm^2 nominal bed contact.
+wheel.stl: 4,536 triangles; 1 closed outward component; 20.63 x 20.70 x 7.37 mm; 1038.02 mm^3; 313.59 mm^2 nominal bed contact.
+
+Assembly
+--------
+Reopened Slipframe-assembly.step: 6 valid solids; component volumes and all six bounds match the home assembly.
+
+Optical alignment
+-----------------
+Exposure 1, actual mask section at 0.000 degrees: 26 slits, centers x=10.20 to 130.20, 0.800 mm wide; 16.667% open across the window.
+Exposure 2, actual mask section at 70.529 degrees: 26 slits, centers x=11.40 to 131.40, 0.800 mm wide; 16.667% open across the window.
+Exposure 3, actual mask section at 109.471 degrees: 26 slits, centers x=12.60 to 132.60, 0.800 mm wide; 16.667% open across the window.
+Exposure 4, actual mask section at 180.000 degrees: 26 slits, centers x=13.80 to 133.80, 0.800 mm wide; 16.667% open across the window.
+A4 PDF crop rectangle: 143.998 x 71.999 mm. Four positions raster-sampled from delivered PDF through BRep openings: minimum intended-row black fraction 1.000, maximum other-row black fraction 0.000.
+Letter PDF crop rectangle: 144.000 x 72.000 mm. Four positions raster-sampled from delivered PDF through BRep openings: minimum intended-row black fraction 1.000, maximum other-row black fraction 0.000.
+At normal incidence each 0.8 mm slit occupies 16.67% of one period. Each 1.2 mm exposure stripe leaves 0.2 mm on either side at alignment.
+Exposure 1: centered at 0.00 degrees (return 360.00); outward full-isolation interval 0.00 to 27.27 degrees, ideal pin position and no other errors.
+Exposure 2: centered at 70.53 degrees (return 289.47); outward full-isolation interval 63.61 to 77.16 degrees, ideal pin position and no other errors.
+Exposure 3: centered at 109.47 degrees (return 250.53); outward full-isolation interval 102.84 to 116.39 degrees, ideal pin position and no other errors.
+Exposure 4: centered at 180.00 degrees (return 180.00); outward full-isolation interval 152.73 to 180.00 degrees, ideal pin position and no other errors.
+
+Clearances
+----------
+Axis (154, 36), journal diameter 8.000, bezel bore 8.250; radial play 0.125 mm.
+BRep pin diameter 3.200, eccentricity 1.800; yoke width 3.320, overall slot length 7.460.
+Nominal continuous Scotch-yoke motion: pin and slot centers share x, and pin center y relative to slot center always lies within +/-1.800 mm. Lateral clearance 0.060 mm on each side; end clearance at +/-90 degrees 0.330 mm. Minimum right-wall margin at full stroke 3.700 mm.
+Axial travel until intended thrust faces meet: wheel toward tray 0.120 mm, toward operator 0.100 mm. Mask vertical freedom 0.240 mm. With wheel down and mask up, journal-to-arm remaining clearance 0.240 mm; pin-tip-to-shelf remaining clearance 0.230 mm with wheel down. At high wheel and low arm, pin axial engagement 0.950 mm.
+Lateral drive/journal play alone can total 0.185 mm in the same direction before paper or yaw errors; register the real build visually.
+Subtract paper caliper from 0.40 mm nominal deck-to-mask spacing. Example with 0.10 mm paper: 0.30 mm clear gap; 10-degree oblique viewing shifts rays by 0.053 mm across this air gap. Across the 0.80 mm shutter thickness it also reduces effective slit width by 0.141 mm.
+With left-edge phase registration, even a 0.15% scale mismatch gives a 0.20 mm shift at x=134.4. Registering the middle instead halves drift across the 124.8 mm active span. A 1% scale error accumulates 1.248 mm across that span.
+
+Interference
+------------
+Checked 312 rigid-body pairs across 28 exact BRep poses at 15-degree intervals and four intermediate optical alignments, omitting repeated checks for pairs in one rigid group. Broad-phase bounds rejected separated pairs. Largest positive-volume common solid 0.000000 mm^3. Face and line contact are allowed. This discrete check samples motion and does not measure print friction.
+
+The section preview is cut directly from the STL geometry. It contains no extruder paths.
+Physical prints, slicer profile, optical contrast, wear, and adhesion remain unverified.

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f2e9">
+<title>Ridgewire · Relief plotter simulation</title>
+<style>
+:root{color-scheme:light;--outer:#f6f2e9;--paper:#fffcf4;--ink:#242721;--quiet:#585b51;--rule:#b9b6a9;--red:#a73823;--mono:ui-monospace,"Courier New",monospace;--sans:"Inter","Helvetica Neue",Arial,sans-serif;--serif:"Iowan Old Style",Baskerville,Georgia,serif}
+*{box-sizing:border-box}body{margin:0;background:var(--outer);color:var(--ink);font:16px/1.5 var(--sans)}button,input{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #267e81;outline-offset:4px}button:disabled{cursor:default}main{max-width:1180px;margin:0 auto;padding:38px clamp(18px,4.8vw,66px) 32px}.top{border-top:3px solid var(--ink);padding-top:18px;display:grid;grid-template-columns:1fr auto;align-items:start;gap:15px}.eyebrow,.unit,.caption,.geometry{font-family:var(--mono)}.eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin:0 0 5px}.top h1{font:normal clamp(55px,7vw,92px)/.99 var(--serif);letter-spacing:-.063em;margin:0}.summary{font-size:clamp(1rem,2vw,1.19rem);line-height:1.45;max-width:680px;margin:14px 0 0}.export{margin-top:3px;border:1px solid var(--ink);border-radius:3px;background:transparent;padding:9px 16px;font-weight:650}.export:hover{background:#e9e6dc}.controls{margin:25px 0 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}.controls h2,.mode-label{font-size:.85rem;font-weight:650;margin:0;color:var(--quiet)}.tabs{display:flex;gap:4px;flex-wrap:wrap}.tab{background:transparent;border:1px solid var(--rule);border-radius:3px;padding:7px 13px;font-size:.85rem}.tab:hover{border-color:var(--ink)}.tab[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}.panels{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{min-width:0;background:var(--paper);border:1px solid var(--rule);border-radius:5px;overflow:hidden;margin:0;display:flex;flex-direction:column}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0;padding:14px 17px 0}.panel h2{font:normal clamp(24px,3vw,34px)/1.1 var(--serif);letter-spacing:-.04em;margin:0}.unit{color:var(--quiet);font-size:.69rem}.viewport{display:flex;align-items:center;justify-content:center;min-height:0;aspect-ratio:1.6;overflow:hidden}.viewport svg{width:100%;height:100%;display:block}.sheet .viewport{padding:15px 20px 10px}.input-panel{background:#eae7dc}.sheet{background:#fffdf6}.caption{margin-top:auto;border-top:1px solid var(--rule);padding:9px 16px;font-size:.73rem;color:var(--quiet);font-variant-numeric:tabular-nums}.playbar{display:grid;grid-template-columns:auto minmax(110px,1fr) auto;gap:16px;align-items:center;margin:16px 0 0;padding:15px;background:#eae7dc;border:1px solid var(--rule);border-radius:4px}.play{border:0;border-radius:3px;background:var(--red);color:#fff;padding:8px 14px;font-weight:650;min-width:82px}.play:hover{background:#8c301f}input[type=range]{accent-color:var(--red);width:100%;cursor:pointer;margin:0}output{font: .79rem var(--mono);font-variant-numeric:tabular-nums}.mode{display:flex;gap:8px;margin:17px 0 0;align-items:center;flex-wrap:wrap}.mode-label{margin-right:4px}.mode .tab{font-size:.81rem}.note{font-size:.88rem;color:var(--quiet);max-width:790px;margin:10px 0 0}.note strong{color:var(--ink)}.geometry{color:var(--quiet);font-size:.79rem;margin:21px 0 0;padding-top:12px;border-top:1px solid var(--rule)}noscript p{border:1px solid var(--red);padding:10px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@media(max-width:700px){main{padding-top:20px}.top{grid-template-columns:1fr auto}.top .summary{grid-column:1/-1}.export{padding:7px 10px;font-size:.85rem}.controls{margin-top:19px;gap:8px}.panels{gap:10px}.panel-head{display:block;padding:10px 10px 0}.panel-head .unit{display:block;margin-top:4px}.caption{padding:7px 8px}.viewport{aspect-ratio:1.3}.sheet .viewport{padding:6px}.playbar{gap:10px;padding:10px}.panel h2{font-size:24px}}
+@media(max-width:490px){.panels{grid-template-columns:1fr}.viewport{aspect-ratio:2.15;min-height:157px}.panel-head{display:flex;align-items:baseline}.panel-head .unit{margin:0}.controls{gap:7px}.controls h2{flex-basis:100%}.tab{padding:7px 11px}.playbar{grid-template-columns:auto 1fr}.playbar output{grid-column:2;text-align:right;margin-top:-4px}.play{grid-row:1/3;align-self:stretch}.top h1{font-size:57px}.summary{font-size:1rem}.caption{padding:6px 10px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div><p class="eyebrow">Relief plotter simulation</p><h1>Ridgewire</h1></div><button type="button" class="export" id="export">Save SVG ↓</button></header>
+<p class="summary">A feeler travels over a sculpted tile. A pen turns every rise and hollow into a line on paper.</p>
+<noscript><p>Enable JavaScript to run the local mechanism simulation.</p></noscript>
+<section class="controls" aria-label="Choose the relief"><h2>Relief tile</h2><div class="tabs" role="group" aria-label="Relief tile"><button class="tab tile" data-tile="divide" aria-pressed="true">Continental divide</button><button class="tab tile" data-tile="basin" aria-pressed="false">Impact basin</button><button class="tab tile" data-tile="wave" aria-pressed="false">Wave study</button></div></section>
+<div class="panels">
+<figure class="panel input-panel"><figcaption class="panel-head"><h2>Under the feeler</h2><span class="unit">64 × 48 mm field</span></figcaption><div class="viewport"><svg id="surface" viewBox="0 0 400 253" role="img" aria-label="Shaded relief tile with the active sweep and feeler highlighted"><g id="reliefMesh"></g><path id="activeSweep" fill="none" stroke="#aa3421" stroke-width="1.8" stroke-linecap="round"/><g id="feeler"><path d="M 0 -28 L 0 -3" stroke="#2a2c26" stroke-width="2.8"/><path d="M -2 -28 L 2 -28" stroke="#2a2c26" stroke-width="3"/><circle r="3.25" fill="#ac3522" stroke="#fffcf4" stroke-width="1.2"/></g></svg></div><div class="caption" id="sample">Feeler height</div></figure>
+<figure class="panel sheet"><figcaption class="panel-head"><h2 id="outputHeading">On the paper</h2><span class="unit" id="gainTag">18 / 24 arm ratio</span></figcaption><div class="viewport"><svg id="plot" viewBox="-6 -9 76 62" role="img" aria-label="Stacked pen traces produced by the simulated feeler"><g id="drawing"></g></svg></div><div class="caption" id="paperCaption">One ink trace per sweep</div></figure>
+</div>
+<div class="playbar"><button type="button" id="play" class="play">Play</button><label class="sr" for="scrub">Sweep progress</label><input id="scrub" type="range" min="0" max="2500" value="1880" step="1"><output id="pass" for="scrub"></output></div>
+<div class="mode" role="group" aria-label="Proof view"><span class="mode-label">Proof view</span><button class="tab view" data-view="ink" aria-pressed="true">Single pen</button><button class="tab view" data-view="stereo" aria-pressed="false">Stereo pair</button></div>
+<p class="note" id="explain"></p><p class="geometry">Ideal rigid linkage · 25 sweeps at 2 mm spacing · 0–12 mm height range · SVG saves the visible strokes at postcard scale.</p>
+</main>
+<script>
+'use strict';
+const field = { width:64, depth:48, height:12, pitch:2, passes:25 };
+const gains = { primary:18/24, secondary:15/24 };
+const samples = 193;
+const subdivisions = 100;
+const maxProgress = subdivisions * field.passes;
+const labels = { divide:'Continental divide', basin:'Impact basin', wave:'Wave study' };
+const $ = id => document.getElementById(id);
+const clamp = (v,lo,hi) => Math.max(lo, Math.min(hi, v));
+const gaussian = (v,s) => Math.exp(-0.5*(v/s)**2);
+function smoothEdge(x,length,band) {
+  let t = clamp(Math.min(x,length-x)/band,0,1);
+  return t*t*(3-2*t);
+}
+function relief(tile,x,y) {
+  const edge = smoothEdge(x,64,5.5)*smoothEdge(y,48,5.5);
+  let z;
+  if (tile === 'divide') {
+    const divide = 30 + 3.7*Math.sin(y/7) + 1.5*Math.cos(y/3.5);
+    const ridge = Math.exp(-Math.abs(x-divide)/(6.2+1.2*Math.cos(y/8)));
+    const land = (7.2 + 4.2*gaussian(y-17,5.5) + 2.8*gaussian(y-34,4))*ridge;
+    const spur = 3.1*gaussian(x-(divide-8+.28*(y-24)),4.7)*gaussian(y-23,12);
+    const foothills = 2.3*gaussian(x-46,5.2)*gaussian(y-26,8);
+    z = .7 + land + spur + foothills;
+  } else if (tile === 'basin') {
+    const distance = Math.hypot((x-32)*.94,(y-24)*1.08);
+    const angle = Math.atan2(y-24,x-32);
+    const rim = 10.3*gaussian(distance-13.4-.7*Math.sin(4*angle),3.0);
+    z = 1.2 + rim + 3.6*gaussian(distance,3.5) + 1.4*gaussian(distance-20,4.4);
+  } else {
+    const envelope = gaussian(x-32,15)*gaussian(y-24,15);
+    const wave = .5+.5*Math.cos(.54*x+.14*y+1.4*Math.sin(y/8));
+    z = .65 + envelope*(1.2+10.2*wave**1.4);
+  }
+  return clamp(edge*z,0,field.height);
+}
+let tile='divide', view='ink', running=false, lastTime=null, animation=0;
+let progress=Number($('scrub').value), rows=[];
+const fmt = v => Number(v.toFixed(3));
+const iso = (x,y,z) => [200+(x-32)*3.60-(y-24)*2.40, 142+(x-32)*1.04+(y-24)*1.49-z*4.8];
+const pointsText = pts => pts.map(v=>v.map(fmt).join(',')).join(' ');
+function polygon(pts, color) {
+  return `<polygon points="${pointsText(pts)}" fill="${color}" stroke="${color}" stroke-width=".45" stroke-linejoin="round"/>`;
+}
+function prepareTile() {
+  rows=Array.from({length:field.passes},(_,row)=>{
+    const y=row*field.pitch;
+    return Array.from({length:samples},(_,i)=>{
+      const x=field.width*i/(samples-1);
+      return [x,y,relief(tile,x,y)];
+    });
+  });
+  const mesh=[], W=field.width, D=field.depth;
+  const xyz=(x,y)=>iso(x,y,relief(tile,x,y));
+  mesh.push(polygon([iso(0,D,0),iso(W,D,0),iso(W,D,-2),iso(0,D,-2)],'#a59a86'));
+  mesh.push(polygon([iso(W,0,0),iso(W,D,0),iso(W,D,-2),iso(W,0,-2)],'#817a67'));
+  // Both x and y increase toward the viewer, so drawing in this order hides back facets.
+  const delta=1.6;
+  for (let j=0;j<30;j++) for(let i=0;i<40;i++) {
+    const x=i*delta, y=j*delta, cx=x+delta/2, cy=y+delta/2, ez=relief(tile,cx,cy);
+    const dx=(relief(tile,cx+.2,cy)-relief(tile,cx-.2,cy))/.4;
+    const dy=(relief(tile,cx,cy+.2)-relief(tile,cx,cy-.2))/.4;
+    const light=clamp((.82+dx*.47+dy*.31)/Math.sqrt(1+dx*dx+dy*dy),-.3,1);
+    const tint=clamp(.34+.57*light+.007*ez,0,1);
+    const color=[0,1,2].map(k=>Math.round([102,76,57][k]+tint*([242,220,177][k]-[102,76,57][k])));
+    mesh.push(polygon([xyz(x,y),xyz(x+delta,y),xyz(x+delta,y+delta),xyz(x,y+delta)],`rgb(${color.join(',')})`));
+  }
+  $('reliefMesh').innerHTML=mesh.join('');
+}
+function pathFor(row, gain, fraction=1) {
+  if(fraction<=0) return '';
+  const points=rows[row], target=fraction*(points.length-1), last=Math.floor(target);
+  const coords=points.slice(0,last+1).map(([x,y,z])=>[x,y-gain*z]);
+  if(target>last && last<points.length-1){
+    const [x,y,z]=points[last], [nx,,nz]=points[last+1], t=target-last;
+    coords.push([x+(nx-x)*t,y-gain*(z+(nz-z)*t)]);
+  }
+  return 'M'+coords.map(c=>c.map(fmt).join(' ')).join('L');
+}
+const pathCache = new Map();
+function fullPath(row,gain){
+  const key=tile+'/'+row+'/'+gain;
+  if(!pathCache.has(key)) pathCache.set(key,pathFor(row,gain));
+  return pathCache.get(key);
+}
+function traceLayer(gain,color,done,partial) {
+  const traces=[];
+  for(let i=0;i<done;i++)traces.push(`<path d="${fullPath(i,gain)}"/>`);
+  if(done<field.passes && partial>0)traces.push(`<path d="${pathFor(done,gain,partial)}"/>`);
+  return `<g fill="none" stroke="${color}" stroke-width="0.28" stroke-linejoin="round" stroke-linecap="round">${traces.join('')}</g>`;
+}
+function traces(done,partial) {
+  if(view==='ink')return traceLayer(gains.primary,'#25271f',done,partial);
+  return `<g transform="matrix(0 1 -1 0 48 0)" style="isolation:isolate"><g style="mix-blend-mode:multiply">${traceLayer(gains.secondary,'#ee443a',done,partial)}</g><g style="mix-blend-mode:multiply">${traceLayer(gains.primary,'#21adbf',done,partial)}</g></g>`;
+}
+function state() {
+  const done=Math.floor(progress/subdivisions), row=Math.min(done,field.passes-1), partial=done===field.passes ? 1:(progress%subdivisions)/subdivisions;
+  return {done,row,partial};
+}
+function update() {
+  const {done,row,partial}=state(), x=field.width*partial, y=row*field.pitch, z=relief(tile,x,y);
+  const track=rows[row].map(([px,py,pz])=>iso(px,py,pz));
+  $('activeSweep').setAttribute('d','M'+pointsText(track));
+  const tip=iso(x,y,z);
+  $('feeler').setAttribute('transform',`translate(${tip[0]} ${tip[1]})`);
+  const marker=view==='ink'&&done<field.passes?`<circle cx="${fmt(x)}" cy="${fmt(y-gains.primary*z)}" r="0.65" fill="#a73823"/>`:'';
+  $('drawing').innerHTML=traces(done,partial)+marker;
+  $('plot').setAttribute('viewBox', view==='ink'?'-4 -7 72 60':'-5 -2 65 68');
+  $('scrub').value=Math.round(progress);
+  $('scrub').setAttribute('aria-valuetext',done===25?'All 25 sweeps complete':`Sweep ${row+1} of 25, ${Math.round(partial*100)} percent`);
+  $('pass').textContent=`Sweep ${String(row+1).padStart(2,'0')} / 25`;
+  $('sample').textContent=`Feeler height ${z.toFixed(1)} mm · sweep position ${x.toFixed(1)} mm`;
+  $('paperCaption').textContent=view==='ink'?`Pen offset ${(z*gains.primary).toFixed(1)} mm from baseline`:`Horizontal separation ${(z*(gains.primary-gains.secondary)).toFixed(2)} mm`;
+  $('play').textContent=running?'Pause':(done===25?'Replay':'Play');
+}
+function updateView() {
+  const stereo=view==='stereo';
+  $('outputHeading').textContent=stereo?'Stereo proof':'On the paper';
+  $('gainTag').textContent=stereo?'Rotated 90°':'18 / 24 arm ratio';
+  $('explain').innerHTML=stereo?'<strong>Stereo study.</strong> Two registered traces use 18 mm and 15 mm output arms on a 24 mm input arm. Turning the card 90° converts their difference into horizontal separation, up to 1.5 mm. Try glasses with red over the left eye and cyan over the right. The physical effect depends on registration, ink and filters.':'<strong>From height to ink.</strong> A 24 mm input arm moves an 18 mm output arm on the same pivot. At 8 mm of rise, the pen moves 6 mm toward the back of the card. Each new sweep starts 2 mm farther along.';
+  document.querySelectorAll('.view').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
+  update();
+}
+function halt(){running=false;lastTime=null;cancelAnimationFrame(animation);}
+function tick(now) {
+  if(!running)return;
+  if(lastTime!==null) progress=Math.min(maxProgress,progress+Math.min(now-lastTime,100)*.105);
+  lastTime=now;
+  if(progress>=maxProgress)halt();
+  update();
+  if(running)animation=requestAnimationFrame(tick);
+}
+$('play').addEventListener('click',()=>{
+  if(running){halt();update();return;}
+  if(progress>=maxProgress)progress=0;
+  running=true;lastTime=null;update();animation=requestAnimationFrame(tick);
+});
+$('scrub').addEventListener('input',e=>{halt();progress=Number(e.target.value);update()});
+for(const button of document.querySelectorAll('.tile'))button.addEventListener('click',()=>{
+  tile=button.dataset.tile;
+  document.querySelectorAll('.tile').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  prepareTile();update();
+});
+for(const button of document.querySelectorAll('.view'))button.addEventListener('click',()=>{view=button.dataset.view;updateView()});
+$('export').addEventListener('click',()=>{
+  const {done,partial}=state();
+  const region=view==='ink'?'translate(42 32)':'translate(47 20.5)';
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="148mm" height="105mm" viewBox="0 0 148 105"><title>Ridgewire — ${labels[tile]}, ${view==='ink'?'single pen':'stereo pair'}</title><desc>Simulated drawing on a 148 × 105 mm postcard, 2 mm sweep pitch and 64 mm travel.</desc><rect width="148" height="105" fill="white"/><g transform="${region}">${traces(done,partial)}</g></svg>`;
+  const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})), a=document.createElement('a');
+  a.href=url;a.download='ridgewire-'+tile+'-'+view+'.svg';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+});
+prepareTile();updateView();
+</script>
+</body>
+</html>

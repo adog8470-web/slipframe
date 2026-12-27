@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterbeat · rhythm instrument study</title>
+<style>
+:root{color-scheme:light;--paper:#f9f5e9;--base:#e9e4d6;--ink:#272c29;--muted:#536059;--line:#b8bcac;--orange:#ab451f;--teal:#17675f;--blue:#455e85}
+*{box-sizing:border-box}body{margin:0;background:var(--base);color:var(--ink);font:16px/1.48 Inter,"Helvetica Neue",Arial,sans-serif}main{max-width:1140px;margin:24px auto;padding:clamp(20px,4vw,52px);background:var(--paper);border:1px solid #c5c5b6;border-radius:16px;box-shadow:0 14px 45px #2e382510}header{display:flex;align-items:flex-end;justify-content:space-between;gap:30px;padding-bottom:24px;border-bottom:2px solid var(--ink)}h1,h2,p{margin:0}h1{font:normal clamp(52px,8vw,94px)/.95 Georgia,serif;letter-spacing:-.068em}header p{max-width:410px;color:var(--muted);text-wrap:pretty}.deck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:28px 0 16px}.lane{padding:0 5%;text-align:center;min-width:0}.lane+.lane{border-left:1px solid var(--line)}h2{font:600 19px/1.2 Inter,Arial,sans-serif}.caption{color:var(--muted);font-size:13px;margin-top:4px}.wheel{position:relative;margin:12px auto 4px;width:100%;max-width:270px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#f3efdf 0 35%,transparent 35.5% 55%,#d1d3c2 55.4% 56%,transparent 56.4%),repeating-conic-gradient(from -.6deg,#8c9180 0 1.15deg,transparent 1.15deg 6deg),radial-gradient(circle,#e6e7d6 0 68%,#d3d5c3 68.6%);box-shadow:inset 0 0 0 1px #a8ad99,0 3px 5px #39423320}.wheel::before{content:"";position:absolute;inset:4.4%;border:1px solid #bac0aa;border-radius:50%;background:radial-gradient(circle,#e9ead9 0 42%,#cbceba 42.5% 43%,#ebe9d9 43.5%)}.pointer{position:absolute;inset:0;pointer-events:none;transition:transform .18s ease-out}.pointer::before{content:"";position:absolute;width:4px;height:29%;background:var(--lane);bottom:50%;left:calc(50% - 2px);border-radius:4px}.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid var(--lane);background:var(--paper);color:var(--lane);height:23%;width:23%;border-radius:50%;display:grid;place-items:center;font:bold clamp(13px,2vw,22px) ui-monospace,monospace}.pin{position:absolute;transform:translate(-50%,-50%);width:12.5%;height:12.5%;padding:0;background:#f8f5e7;border:1.5px solid #687361;border-radius:50%;color:#485341;font:bold clamp(10px,1.4vw,13px) ui-monospace,monospace;cursor:pointer}.pin[aria-pressed=true]{background:var(--lane);color:white;border-color:var(--lane);box-shadow:0 2px 2px #3333}.pin.current{outline:2px solid var(--ink);outline-offset:2px}.pin:hover{filter:brightness(.92)}button:focus-visible,input:focus-visible{outline:3px dashed var(--ink)!important;outline-offset:3px}
+.guide{font-size:14px;text-align:center;color:var(--muted);margin:12px 0 24px}.guide b{color:var(--ink)}.panel{padding:18px 0;border-block:1px solid var(--line);display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}.buttons{display:flex;flex-wrap:wrap;gap:8px}.buttons button{background:transparent;border:1px solid #757f71;color:var(--ink);border-radius:6px;padding:9px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:42px}.buttons button.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);min-width:66px}.buttons button[aria-pressed=true]:not(.primary){background:#d3e5dc}.buttons :disabled{opacity:.45;cursor:default}.tempo{display:flex;gap:8px;align-items:center;font-size:14px}.tempo input{accent-color:var(--teal);width:100px}.tempo output{font:600 14px ui-monospace,monospace;min-width:58px}.status{display:grid;grid-template-columns:1fr 2fr;gap:18px;align-items:center;padding:18px 0}.readout{font:600 clamp(24px,3vw,37px)/1.15 ui-monospace,monospace;letter-spacing:-.065em}.stat-label,.timeline-label{font-size:13px;color:var(--muted)}.timeline{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;margin:5px 0}.cell{height:7px;background:#dde0d1;border-radius:1px}.cell.bar{box-shadow:inset 1px 0 #778373}.timeline-label{display:flex;justify-content:space-between}.cycle{border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:14px}
+@media(max-width:740px){main{margin:8px}header{align-items:flex-start;flex-direction:column;gap:12px}.lane{padding:0 3%}.tempo input{width:90px}.deck{margin:22px 0 15px}}
+@media(max-width:530px){main{margin:0;padding:22px 16px;border:0;border-radius:0}.deck{display:flex;flex-direction:column;gap:0}.lane{display:grid;grid-template-columns:105px minmax(0,1fr);align-items:center;text-align:left;padding:7px 0}.lane+.lane{border:0;border-top:1px solid var(--line)}.wheel{width:min(100%,210px);margin:0 auto}.guide{text-align:left}.status{grid-template-columns:1fr}.buttons{gap:6px}.buttons button{padding:8px 10px}.tempo input{width:145px}.pin{font-size:11px}.hub{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.pointer{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Afterbeat</h1><p>Compose a percussion loop with three peg wheels. Each stroke advances all three by one hole. The wheels come back into line after 792 strokes.</p></header>
+<div class="deck" id="deck"></div>
+<p class="guide"><b>Click a hole to add or remove a peg.</b> A colored peg sounds when the pointer lands on it.</p>
+<div class="panel">
+<div class="buttons">
+<button id="play" class="primary" type="button" aria-pressed="false">Play</button>
+<button id="step" type="button">Step</button>
+<button id="reset" type="button">Rewind</button>
+<button id="sound" type="button" aria-pressed="false">Sound off</button>
+</div>
+<label class="tempo" for="bpm">Tempo <input type="range" min="45" max="200" value="112" id="bpm" step="1"><output id="speed" for="bpm">112 BPM</output></label>
+</div>
+<div class="status">
+<div><div class="stat-label">Strokes played</div><div class="readout" id="total">000</div></div>
+<div><div class="timeline-label"><span>Next 24 strokes</span><span aria-hidden="true">→</span></div><div class="timeline" id="roll" role="img" aria-label="Upcoming peg positions in three lanes"></div></div>
+</div>
+<p class="cycle" id="cycle"></p>
+</main>
+<script>
+'use strict';
+const lanes = [
+  {name:'Tin lid', n:8, color:'#ab451f', pegs:[1,4,6], partials:[[1160,.24],[1718,.12],[2640,.06]]},
+  {name:'Coffee mug', n:9, color:'#17675f', pegs:[1,5,8], partials:[[620,.35],[1217,.09],[1750,.04]]},
+  {name:'Wood block', n:11, color:'#455e85', pegs:[1,4,7,9], partials:[[245,.3],[476,.05]]}
+];
+const get=id=>document.getElementById(id);
+const circlePeriod=792;
+let stroke=0,timer=null,context=null,sound=false;
+const track=[];
+const cells=[];
+for (const [i,lane] of lanes.entries()){
+  lane.pegs=new Set(lane.pegs);
+  const section=document.createElement('section');
+  section.className='lane';
+  section.style.setProperty('--lane',lane.color);
+  section.innerHTML='<div><h2>'+lane.name+'</h2><p class="caption">'+lane.n+' holes</p></div><div class="wheel"><div class="pointer"></div><div class="hub" aria-hidden="true"></div></div>';
+  get('deck').append(section);
+  const wheel=section.querySelector('.wheel');
+  const buttons=[];
+  for(let j=0;j<lane.n;j++){
+    const angle=j*2*Math.PI/lane.n;
+    const b=document.createElement('button');
+    b.type='button';b.className='pin';b.textContent=j+1;
+    b.style.left=(50+39*Math.sin(angle))+'%';b.style.top=(50-39*Math.cos(angle))+'%';
+    b.setAttribute('aria-label',lane.name+', hole '+(j+1));
+    b.addEventListener('click',()=>{
+      if(lane.pegs.has(j))lane.pegs.delete(j);else lane.pegs.add(j);
+      refresh();
+    });
+    wheel.append(b);buttons.push(b);
+  }
+  track.push({buttons,pointer:section.querySelector('.pointer'),hub:section.querySelector('.hub')});
+  const row=[];
+  for(let j=0;j<24;j++){
+    const cell=document.createElement('span');
+    cell.className='cell'+(j%4===0?' bar':'');
+    get('roll').append(cell);row.push(cell);
+  }
+  cells[i]=row;
+}
+function refresh(){
+  for(const [i,lane] of lanes.entries()){
+    const position=stroke%lane.n;
+    const {buttons,pointer,hub}=track[i];
+    pointer.style.transform='rotate('+(stroke/lane.n*360)+'deg)';
+    hub.textContent=position+1;
+    for(const [j,b] of buttons.entries()){
+      b.setAttribute('aria-pressed',lane.pegs.has(j));
+      b.classList.toggle('current',j===position);
+    }
+    cells[i].forEach((cell,j)=>cell.style.backgroundColor=lane.pegs.has((stroke+j+1)%lane.n)?lane.color:'');
+  }
+  get('total').textContent=String(stroke).padStart(3,'0');
+  const phase=stroke%circlePeriod;
+  get('cycle').textContent=phase===0
+    ? 'All three wheels are at their starting positions. The next alignment is 792 strokes away.'
+    : 'The three wheels return to their starting positions in '+(circlePeriod-phase)+' more '+(circlePeriod-phase===1?'stroke.':'strokes.');
+}
+function strike(i){
+  if(!sound||!context||context.state!=='running')return;
+  const t=context.currentTime,dev=lanes[i],life=[.20,.36,.09][i];
+  for(const [freq,amplitude] of dev.partials){
+    const osc=context.createOscillator(),g=context.createGain();
+    osc.type='sine';osc.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(amplitude*.33,t+.003);
+    g.gain.exponentialRampToValueAtTime(.0001,t+life);
+    osc.connect(g);g.connect(context.destination);
+    osc.start(t);osc.stop(t+life+.02);
+  }
+}
+function step(){stroke++;lanes.forEach((lane,i)=>{if(lane.pegs.has(stroke%lane.n))strike(i);});refresh();}
+function stop(){clearInterval(timer);timer=null;get('play').textContent='Play';get('play').setAttribute('aria-pressed','false');get('step').disabled=false;}
+function restartTimer(){clearInterval(timer);timer=setInterval(step,60000/Number(get('bpm').value));}
+get('play').addEventListener('click',()=>{
+  if(timer!==null){stop();return;}
+  step();restartTimer();get('play').textContent='Pause';get('play').setAttribute('aria-pressed','true');get('step').disabled=true;
+});
+get('step').addEventListener('click',step);
+get('reset').addEventListener('click',()=>{stop();stroke=0;for(const t of track)t.pointer.style.transition='none';refresh();requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const t of track)t.pointer.style.transition='';}));});
+get('bpm').addEventListener('input',()=>{get('speed').textContent=get('bpm').value+' BPM';if(timer!==null)restartTimer();});
+get('sound').addEventListener('click',async()=>{
+  const b=get('sound');
+  if(sound){sound=false;}else{
+    const AudioEngine=window.AudioContext||window.webkitAudioContext;
+    if(!AudioEngine){b.textContent='Audio unavailable';b.disabled=true;return;}
+    try{if(!context)context=new AudioEngine();await context.resume();sound=context.state==='running';}catch{sound=false;}
+  }
+  b.textContent=sound?'Sound on':'Sound off';b.setAttribute('aria-pressed',sound);
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+refresh();
+</script>
+</body>
+</html>
